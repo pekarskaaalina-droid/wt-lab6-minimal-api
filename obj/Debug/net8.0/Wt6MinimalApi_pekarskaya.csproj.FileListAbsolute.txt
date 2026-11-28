@@ -31,3 +31,4 @@
 /Users/alina/Desktop/Wt6MinimalApi_pekarskaya/obj/Debug/net8.0/Wt6MinimalApi_pekarskaya.pdb
 /Users/alina/Desktop/Wt6MinimalApi_pekarskaya/obj/Debug/net8.0/Wt6MinimalApi_pekarskaya.genruntimeconfig.cache
 /Users/alina/Desktop/Wt6MinimalApi_pekarskaya/obj/Debug/net8.0/ref/Wt6MinimalApi_pekarskaya.dll
+/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/obj/Debug/net8.0/Wt6MinimalApi_pekarskaya.sourcelink.json

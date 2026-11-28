@@ -19,7 +19,7 @@ app.MapGet("/api/info", () => new
 {
     Application = "Web Technologies",
     Technology = "ASP.NET Core Minimal API",
-    Version = "1.0"
+    Version = "1.1"
 });
 
 // Блок 3 (GET)
