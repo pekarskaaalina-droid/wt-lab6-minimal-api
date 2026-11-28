@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../build/Wt6MinimalApi_pekarskaya.props" />
+</Project>

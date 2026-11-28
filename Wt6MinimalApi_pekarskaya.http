@@ -1,0 +1,6 @@
+@Wt6MinimalApi_pekarskaya_HostAddress = http://localhost:5059
+
+GET {{Wt6MinimalApi_pekarskaya_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
