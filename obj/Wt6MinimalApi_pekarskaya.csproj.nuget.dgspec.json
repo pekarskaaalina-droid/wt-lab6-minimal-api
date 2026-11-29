@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj": {}
+    "/Users/alina/Desktop/Wt7MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj": {}
   },
   "projects": {
-    "/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj": {
+    "/Users/alina/Desktop/Wt7MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj",
+        "projectUniqueName": "/Users/alina/Desktop/Wt7MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj",
         "projectName": "Wt6MinimalApi_pekarskaya",
-        "projectPath": "/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj",
+        "projectPath": "/Users/alina/Desktop/Wt7MinimalApi_pekarskaya/Wt6MinimalApi_pekarskaya.csproj",
         "packagesPath": "/Users/alina/.nuget/packages/",
-        "outputPath": "/Users/alina/Desktop/Wt6MinimalApi_pekarskaya/obj/",
+        "outputPath": "/Users/alina/Desktop/Wt7MinimalApi_pekarskaya/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/alina/.nuget/NuGet/NuGet.Config"
@@ -46,6 +46,16 @@
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[8.0.0, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.11, )"
+            },
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+              "target": "Package",
+              "version": "[8.0.11, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",

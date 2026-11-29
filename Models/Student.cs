@@ -1,4 +1,4 @@
-namespace Wt6MinimalApi_pekarskaya.Models;
+namespace Wt7MinimalApi_pekarskaya.Models;
 
 public class Student
 {
@@ -7,4 +7,7 @@ public class Student
     public string Group { get; set; } = "";
     public double AverageGrade { get; set; }
     public bool IsActive { get; set; }
+    
+    // Это свойство мы добавили в Пункте 20
+    public string Email { get; set; } = "";
 }

@@ -1,79 +1,121 @@
-using Wt6MinimalApi_pekarskaya.Models;
-using Wt6MinimalApi_pekarskaya.Data;
+using Microsoft.EntityFrameworkCore;
+using Wt7MinimalApi_pekarskaya.Data;
+using Wt7MinimalApi_pekarskaya.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Включаем OpenAPI (Swagger)
+// Пункт 25 и 26: Чтение строки подключения (локально или из DATABASE_URL на Render)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// Если мы на Render, там будет переменная DATABASE_URL
+if (Environment.GetEnvironmentVariable("DATABASE_URL") != null)
+{
+    var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+    var uri = new Uri(databaseUrl!);
+    var userInfo = uri.UserInfo.Split(':');
+    
+    connectionString = $"Host={uri.Host};Port={uri.Port};Database={uri.AbsolutePath.TrimStart('/')};Username={userInfo[0]};Password={userInfo[1]};";
+}
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// Swagger (OpenAPI)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Подключаем Swagger UI
+// Пункт 12: Автоматическое применение миграций при запуске
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
+
+// Включаем Swagger UI
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// Блок 1
+// Блок 1 (Проверка работы)
 app.MapGet("/", () => "API работает!");
 app.MapGet("/api/info", () => new
 {
     Application = "Web Technologies",
-    Technology = "ASP.NET Core Minimal API",
-    Version = "1.1"
+    Technology = "ASP.NET Core Minimal API with EF Core & PostgreSQL",
+    Version = "2.0"
 });
 
-// Блок 3 (GET)
-app.MapGet("/api/students", () => StudentStore.Students);
+// Пункт 13: CRUD операции через EF Core
 
-app.MapGet("/api/students/search", (string query) =>
+// 1. Получение списка (GET)
+app.MapGet("/api/students", async (AppDbContext db) => 
+    await db.Students.ToListAsync());
+
+// 2. Поиск (GET) - должен идти до {id}
+app.MapGet("/api/students/search", async (string query, AppDbContext db) =>
 {
-    var results = StudentStore.Students.Where(s => s.FullName.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+    var results = await db.Students
+        .Where(s => s.FullName.ToLower().Contains(query.ToLower()))
+        .ToListAsync();
     return results;
 });
 
-app.MapGet("/api/students/{id}", (int id) =>
+// 3. Получение по ID (GET)
+app.MapGet("/api/students/{id}", async (int id, AppDbContext db) =>
 {
-    var student = StudentStore.Students.FirstOrDefault(s => s.Id == id);
+    var student = await db.Students.FindAsync(id);
     return student is not null ? Results.Ok(student) : Results.NotFound("Студент не найден");
 });
 
-// Блок 4 (POST)
-app.MapPost("/api/students", (Student newStudent) =>
+// 4. Создание (POST)
+app.MapPost("/api/students", async (Student newStudent, AppDbContext db) =>
 {
-    newStudent.Id = StudentStore.Students.Any() 
-        ? StudentStore.Students.Max(s => s.Id) + 1 
-        : 1;
-    
-    StudentStore.Students.Add(newStudent);
-    
+    db.Students.Add(newStudent);
+    await db.SaveChangesAsync();
     return Results.Created($"/api/students/{newStudent.Id}", newStudent);
 });
 
-// Блок 5: PUT-запрос (изменение)
-app.MapPut("/api/students/{id}", (int id, Student updatedStudent) =>
+// 5. Изменение (PUT)
+app.MapPut("/api/students/{id}", async (int id, Student updatedStudent, AppDbContext db) =>
 {
-    var student = StudentStore.Students.FirstOrDefault(s => s.Id == id);
-    if (student is null) 
-        return Results.NotFound("Студент не найден");
+    var student = await db.Students.FindAsync(id);
+    if (student is null) return Results.NotFound("Студент не найден");
 
-    // Обновляем свойства
     student.FullName = updatedStudent.FullName;
     student.Group = updatedStudent.Group;
     student.AverageGrade = updatedStudent.AverageGrade;
     student.IsActive = updatedStudent.IsActive;
 
+    await db.SaveChangesAsync();
     return Results.Ok(student);
 });
 
-// Блок 5: DELETE-запрос (удаление)
-app.MapDelete("/api/students/{id}", (int id) =>
+// 6. Удаление (DELETE)
+app.MapDelete("/api/students/{id}", async (int id, AppDbContext db) =>
 {
-    var student = StudentStore.Students.FirstOrDefault(s => s.Id == id);
-    if (student is null) 
-        return Results.NotFound("Студент не найден");
+    var student = await db.Students.FindAsync(id);
+    if (student is null) return Results.NotFound("Студент не найден");
 
-    StudentStore.Students.Remove(student);
-    return Results.NoContent(); // Возвращает статус 204 No Content
+    db.Students.Remove(student);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+// 7. LINQ: Сортировка (GET)
+app.MapGet("/api/students/sorted", async (AppDbContext db) =>
+{
+    // Сортируем по убыванию среднего балла
+    var sorted = await db.Students.OrderByDescending(s => s.AverageGrade).ToListAsync();
+    return sorted;
+});
+
+// 8. LINQ: Выборка с условием (GET)
+app.MapGet("/api/students/active", async (AppDbContext db) =>
+{
+    // Выбираем только активных студентов
+    var activeStudents = await db.Students.Where(s => s.IsActive == true).ToListAsync();
+    return activeStudents;
 });
 
 app.Run();
